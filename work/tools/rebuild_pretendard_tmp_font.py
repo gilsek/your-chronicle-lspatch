@@ -19,6 +19,25 @@ from TypeTreeGeneratorAPI import TypeTreeGenerator
 from UnityPy.helpers.TypeTreeNode import TypeTreeNode
 
 
+def close_environment(environment: UnityPy.Environment) -> None:
+    """Release fsspec-backed UnityPy streams so Windows can replace the files."""
+    seen: set[int] = set()
+
+    def close_file(file) -> None:
+        if id(file) in seen:
+            return
+        seen.add(id(file))
+        for child in (getattr(file, "files", None) or {}).values():
+            close_file(child)
+        stream = getattr(getattr(file, "reader", None), "stream", None)
+        close = getattr(stream, "close", None)
+        if close is not None:
+            close()
+
+    for file in environment.files.values():
+        close_file(file)
+
+
 TOOLS = Path(__file__).resolve().parent
 WORKSPACE = TOOLS.parents[1]
 FONT_PATH = WORKSPACE / "work/fonts/pretendard/Pretendard-Regular.ttf"
@@ -451,6 +470,7 @@ def rebuild_pretendard_font(
         if not generated.is_file():
             raise RuntimeError(f"UnityPy did not create {source_asset.name}")
         shutil.move(str(generated), destination_asset)
+    close_environment(environment)
 
     hangul = sum(0xAC00 <= int(entry["m_Unicode"]) <= 0xD7A3 for entry in characters)
     return {

@@ -1,0 +1,21 @@
+{
+  "platform": "windows",
+  "game_version": "2.7.15",
+  "steam": {
+    "app_id": "1546320",
+    "depot_id": "1546321",
+    "manifest_id": "6600195227648507346",
+    "build_id": "24956347"
+  },
+  "v1.006_zip_sha256": "65de1ace89798464ed6d53cd75b83a38f53e4d4ddec1f0861b4670ade9d10948",
+  "clean_files": {
+    "resources.assets": "828c350431ecf4cc82f359fae3b9779de2dd8b86e625fa6fc7f72a692902cd25",
+    "resources.assets.resS": "383696a965bcdb3b7b621ae7ba2a5c75d47aa1e0d7a416a2f6678433c6956e37",
+    "sharedassets0.assets": "8f5474096dc64433d42f73206886c1987153abadf15d80db2359c9be01aa64f7",
+    "sharedassets0.assets.resS": "5fdadaa10ed857a9baec0636393c7226cbf13c3fb0262d6b5172399b99ad9119",
+    "sharedassets1.assets": "e2fc0e409f91f5300f08853c81d3c073fffa93f6df3eafdc8b6e31976d61630f",
+    "sharedassets1.assets.resS": "512e71e27dda39d1f3fb860028fa0803cdfd5822eb1bf696a84b2bf0a43bbd56",
+    "level0": "7834788972014f406636623d2a59f981cb07386341cbd473b6cd43ffaf4bc6b6",
+    "level1": "de63260e5761ecdc075d1e0fe5efc68a1e952369e1f94359d4fc085d1c6723b7"
+  }
+}

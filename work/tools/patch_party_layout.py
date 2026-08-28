@@ -14,6 +14,8 @@ from pathlib import Path
 
 import UnityPy
 
+from patch_pc_textassets import close_environment
+
 
 TOOLS = Path(__file__).resolve().parent
 ASSET_TOOL = TOOLS / "pc_scene_labels_assets_tools" / "pc_scene_labels_assets_tools.csproj"
@@ -84,6 +86,9 @@ class AssetGraph:
         if len(matches) != 1:
             raise RuntimeError(f"expected one root named {name!r}, found {matches}")
         return matches[0]
+
+    def close(self) -> None:
+        close_environment(self.environment)
 
     def child(self, parent: int, name: str) -> int:
         matches = [
@@ -300,6 +305,8 @@ def create_manifests(data_root: Path, level1_manifest: Path, shared_manifest: Pa
             patch_rect(shared, shared.child(skill, name), shared_raw, x=x, width=141.0)
 
     write_manifest(shared_manifest, shared_raw)
+    level1.close()
+    shared.close()
     return {"level1": len(level1_raw), "sharedassets1.assets": len(shared_raw)}
 
 
@@ -370,6 +377,8 @@ def validate_party_layout(level1_path: Path, shared_path: Path) -> dict[str, int
             centered += 1
     if wrong:
         raise RuntimeError("party layout validation failed: " + "; ".join(wrong))
+    level1.close()
+    shared.close()
     return {
         "headers": len(expected_status) + len(expected_skill),
         "rows": len(PARTY_ROOTS),

@@ -250,6 +250,49 @@ def save_table(table: Table) -> None:
     asset.save()
 
 
+def translate_new_table(
+    target: Table,
+    overrides: dict[tuple[str, ...], str],
+    used_overrides: set[tuple[str, ...]],
+) -> tuple[int, int]:
+    """Translate a newly added table only when every populated field is reviewed."""
+    headers = target.rows[0]
+    groups, _ = language_groups(headers)
+    identity_key = identity_header(headers)
+    if not identity_key:
+        raise RuntimeError(f"new table has no identity column: {target.name}")
+
+    changed = 0
+    for row in target.rows[1:]:
+        identity = row_value(row, headers, identity_key)
+        for field, group in groups.items():
+            target_header = group.get("zh")
+            if not target_header:
+                raise RuntimeError(f"Korean target column missing: {target.name}:{field}")
+            current_en = row_value(row, headers, group.get("en"))
+            current_ja = row_value(row, headers, group.get("ja"))
+            if not (current_en or current_ja):
+                continue
+            contextual_key = (target.name, identity, field, normalized(current_en))
+            generic_key = (target.name, identity, field, "")
+            legacy_key = (target.name, identity, field)
+            override_key = next(
+                (key for key in (contextual_key, generic_key, legacy_key) if key in overrides),
+                None,
+            )
+            if override_key is None:
+                raise RuntimeError(f"new table field needs review: {target.name}:{identity}:{field}")
+            value = overrides[override_key]
+            used_overrides.add(override_key)
+            index = headers.index(target_header)
+            while len(row) <= index:
+                row.append("")
+            if row[index] != value:
+                row[index] = value
+                changed += 1
+    return changed, len(target.rows) - 1
+
+
 def unique_object(environment: UnityPy.Environment, type_name: str, name: str):
     matches = [
         reader
@@ -259,6 +302,25 @@ def unique_object(environment: UnityPy.Environment, type_name: str, name: str):
     if len(matches) != 1:
         raise RuntimeError(f"expected one {type_name} {name!r}, found {len(matches)}")
     return matches[0]
+
+
+def close_environment(environment: UnityPy.Environment) -> None:
+    """Release fsspec-backed UnityPy streams so Windows can replace the files."""
+    seen: set[int] = set()
+
+    def close_file(file) -> None:
+        if id(file) in seen:
+            return
+        seen.add(id(file))
+        for child in (getattr(file, "files", None) or {}).values():
+            close_file(child)
+        stream = getattr(getattr(file, "reader", None), "stream", None)
+        close = getattr(stream, "close", None)
+        if close is not None:
+            close()
+
+    for file in environment.files.values():
+        close_file(file)
 
 
 def port_mono_payload(source_raw: bytes, target_raw: bytes) -> bytes:
@@ -308,13 +370,14 @@ def port_assets(
     if set(source_tables) - set(target_tables):
         raise RuntimeError(f"source tables missing from target: {sorted(set(source_tables) - set(target_tables))}")
 
-    used_overrides: set[tuple[str, str, str]] = set()
+    used_overrides: set[tuple[str, ...]] = set()
     changed = new_rows = 0
     for name, target in sorted(target_tables.items()):
         source = source_tables.get(name)
         if source is None:
-            raise RuntimeError(f"new table needs explicit handling: {name}")
-        table_changed, table_new = translate_table(source, target, overrides, used_overrides)
+            table_changed, table_new = translate_new_table(target, overrides, used_overrides)
+        else:
+            table_changed, table_new = translate_table(source, target, overrides, used_overrides)
         changed += table_changed
         new_rows += table_new
         save_table(target)
@@ -335,6 +398,8 @@ def port_assets(
         sidecar = target_root / f"{asset_name}.resS"
         if sidecar.is_file():
             shutil.copy2(sidecar, output_root / sidecar.name)
+    for environment in (*source_environments.values(), *target_environments.values()):
+        close_environment(environment)
     return {"translated_fields": changed, "new_rows": new_rows, "font": font}
 
 

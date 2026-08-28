@@ -45,9 +45,9 @@ from patch_pc_scene_static_text import (  # noqa: E402
     manifest_for,
 )
 from patch_pc_header_alignment import (  # noqa: E402
-    TARGET_IDS as CENTERED_HEADER_IDS,
     alignment_field,
     create_manifest as create_alignment_manifest,
+    target_components as centered_header_components,
 )
 from patch_party_layout import apply_party_layout, validate_party_layout  # noqa: E402
 from rebuild_pretendard_tmp_font import (  # noqa: E402
@@ -65,6 +65,7 @@ from patch_pc_textassets import (  # noqa: E402
     BACKERS_LOCAL_VERSION,
     FONT_NAME,
     MONOBEHAVIOUR_HEADER_SIZE,
+    close_environment,
     identity_header,
     language_groups,
     load_overrides,
@@ -267,13 +268,13 @@ def validate_static_labels(output_root: Path) -> None:
 
 def validate_header_alignment(output_root: Path) -> None:
     environment = UnityPy.load(str(output_root / "level1"))
-    objects = {reader.path_id: reader for reader in environment.objects}
     wrong = {}
-    for path_id in CENTERED_HEADER_IDS:
-        reader = objects.get(path_id)
-        value = None if reader is None else alignment_field(reader)[1]
+    for reader in centered_header_components(environment):
+        path_id = reader.path_id
+        value = alignment_field(reader)[1]
         if value != 2:
             wrong[path_id] = value
+    close_environment(environment)
     if wrong:
         raise RuntimeError(f"PC headers are not centered: {wrong}")
 

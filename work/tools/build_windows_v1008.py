@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the v1.008 patch from a clean current Windows Steam Data directory."""
+"""Build the current Korean patch from a clean Windows Steam Data directory."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from rebuild_pretendard_tmp_font import make_windows_font_node
 
 
 WORKSPACE = Path(__file__).resolve().parents[2]
-SOURCE_MANIFEST = WORKSPACE / "work/translation/windows_2.7.14_source.json"
+SOURCE_MANIFEST = WORKSPACE / "work/translation/windows_2.7.15_source.json"
 
 
 def build(release_zip: Path, current_data: Path, output: Path, manifest: Path = SOURCE_MANIFEST) -> dict:

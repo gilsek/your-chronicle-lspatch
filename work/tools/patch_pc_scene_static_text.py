@@ -13,6 +13,8 @@ from pathlib import Path
 
 import UnityPy
 
+from patch_pc_textassets import close_environment
+
 
 TOOLS = Path(__file__).resolve().parent
 WORKSPACE = TOOLS.parents[1]
@@ -84,6 +86,7 @@ def manifest_for(source: Path, labels: dict[str, str], destination: Path) -> int
         encode = lambda value: base64.b64encode(value.encode("utf-8")).decode("ascii")
         changes.append(f"{reader.path_id}\t{encode(current)}\t{encode(replacement)}")
     destination.write_text("\n".join(changes) + ("\n" if changes else ""), encoding="ascii")
+    close_environment(environment)
     return len(changes)
 
 
