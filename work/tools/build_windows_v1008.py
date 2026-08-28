@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the v1.008 patch from a clean current Windows Steam Data directory."""
+"""Build a patch from a clean current Windows Steam Data directory."""
 
 from __future__ import annotations
 
@@ -13,9 +13,16 @@ from rebuild_pretendard_tmp_font import make_windows_font_node
 
 WORKSPACE = Path(__file__).resolve().parents[2]
 SOURCE_MANIFEST = WORKSPACE / "work/translation/windows_2.7.14_source.json"
+OVERRIDES = WORKSPACE / "work/translation/mac_2.7.14_overrides.csv"
 
 
-def build(release_zip: Path, current_data: Path, output: Path, manifest: Path = SOURCE_MANIFEST) -> dict:
+def build(
+    release_zip: Path,
+    current_data: Path,
+    output: Path,
+    manifest: Path = SOURCE_MANIFEST,
+    overrides: Path = OVERRIDES,
+) -> dict:
     if not manifest.is_file():
         raise RuntimeError(
             f"Windows source manifest not found: {manifest}. "
@@ -26,6 +33,7 @@ def build(release_zip: Path, current_data: Path, output: Path, manifest: Path = 
         current_data,
         output,
         manifest_path=manifest,
+        overrides_path=overrides,
         platform="windows",
         node=make_windows_font_node(current_data),
         port_source_font=False,
@@ -38,8 +46,15 @@ def main() -> None:
     parser.add_argument("current_data", type=Path, help="clean YourChronicle_Data directory")
     parser.add_argument("output", type=Path)
     parser.add_argument("--manifest", type=Path, default=SOURCE_MANIFEST)
+    parser.add_argument("--overrides", type=Path, default=OVERRIDES)
     args = parser.parse_args()
-    print(json.dumps(build(args.release_zip, args.current_data, args.output, args.manifest), ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            build(args.release_zip, args.current_data, args.output, args.manifest, args.overrides),
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

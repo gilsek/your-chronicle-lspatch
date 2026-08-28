@@ -472,6 +472,7 @@ def rebuild_android_pretendard_font(
     destination_asset: Path,
     node: TypeTreeNode,
     font_path: Path = FONT_PATH,
+    overrides_path: Path = OVERRIDES,
 ) -> dict[str, int | float | str]:
     """Replace only glyph data in the current Android CJK fallback font."""
     if destination_asset.exists():
@@ -497,7 +498,7 @@ def rebuild_android_pretendard_font(
         str(material_reader.peek_name()),
     )
 
-    characters = required_characters()
+    characters = required_characters(overrides_path)
     source_font = ImageFont.truetype(str(font_path), ANDROID_POINT_SIZE)
     rendered = [render_android_glyph(source_font, character) for character in characters]
     character_entries = font_data["m_CharacterTable"]

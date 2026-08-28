@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 import struct
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from PIL import Image, ImageDraw, ImageFont
 
-from build_android_v1008 import merge_asset, resplit_asset
+import build_windows_v1008
+from build_android_v1008 import merge_asset, resplit_asset, sha256, verify_inputs as verify_android_inputs
 from build_mac_v1006_port import EXPECTED_FILES, verify_inputs
 from capture_pc_source_manifest import create_manifest
 from patch_pc_textassets import BACKERS_LOCAL_VERSION, Table, port_mono_payload, translate_table
@@ -59,6 +62,48 @@ class TranslationPortTest(unittest.TestCase):
             self.assertEqual(manifest["platform"], "windows")
             self.assertEqual(manifest["game_version"], "2.7.14")
             self.assertEqual(set(manifest["clean_files"]), set(EXPECTED_FILES))
+
+    def test_windows_build_uses_selected_overrides(self) -> None:
+        with tempfile.TemporaryDirectory() as value:
+            root = Path(value)
+            manifest = root / "manifest.json"
+            overrides = root / "overrides.csv"
+            manifest.write_text("{}", encoding="utf-8")
+            overrides.write_text("", encoding="utf-8")
+            with (
+                patch.object(build_windows_v1008, "make_windows_font_node", return_value="node"),
+                patch.object(build_windows_v1008, "build_desktop", return_value={"ok": True}) as desktop,
+            ):
+                result = build_windows_v1008.build(
+                    root / "release.zip", root / "data", root / "output", manifest, overrides
+                )
+
+            self.assertEqual(result, {"ok": True})
+            self.assertEqual(desktop.call_args.kwargs["overrides_path"], overrides)
+
+    def test_android_build_uses_selected_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as value:
+            root = Path(value)
+            base = root / "base.apk"
+            abi = root / "split.apk"
+            release = root / "release.zip"
+            for path, content in ((base, b"base"), (abi, b"abi"), (release, b"release")):
+                path.write_bytes(content)
+            manifest = root / "manifest.json"
+            manifest.write_text(
+                json.dumps({
+                    "platform": "android",
+                    "game_version": "2.7.15",
+                    "apk_sha256": {"base.apk": sha256(base), "split_config.arm64_v8a.apk": sha256(abi)},
+                    "v1.006_zip_sha256": sha256(release),
+                }),
+                encoding="utf-8",
+            )
+
+            self.assertEqual(
+                verify_android_inputs(base, abi, release, manifest)["game_version"],
+                "2.7.15",
+            )
 
     def test_android_split_round_trip(self) -> None:
         with tempfile.TemporaryDirectory() as value:

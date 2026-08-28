@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the v1.008 side-by-side APK from clean Android 2.7.14 split APKs."""
+"""Build a side-by-side APK from clean current Android split APKs."""
 
 from __future__ import annotations
 
@@ -65,8 +65,13 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def verify_inputs(base_apk: Path, abi_apk: Path, release_zip: Path) -> dict:
-    manifest = json.loads(SOURCE_MANIFEST.read_text(encoding="utf-8"))
+def verify_inputs(
+    base_apk: Path,
+    abi_apk: Path,
+    release_zip: Path,
+    manifest_path: Path = SOURCE_MANIFEST,
+) -> dict:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("platform") != "android":
         raise RuntimeError("Android build requires an android source manifest")
     expected = manifest["apk_sha256"]
@@ -135,19 +140,23 @@ def android_tables(data_root: Path) -> tuple[dict[str, Table], dict[Path, UnityP
     return tables, environments
 
 
-def patch_translations(source_root: Path, data_root: Path) -> dict[str, int]:
+def patch_translations(
+    source_root: Path,
+    data_root: Path,
+    overrides_path: Path = OVERRIDES,
+) -> dict[str, int]:
     source_tables, _ = load_tables(source_root)
     target_tables, environments = android_tables(data_root)
-    if set(source_tables) != set(target_tables):
+    if set(source_tables) - set(target_tables):
         raise RuntimeError(
             f"translation table mismatch: source_only={sorted(set(source_tables) - set(target_tables))}, "
             f"target_only={sorted(set(target_tables) - set(source_tables))}"
         )
-    overrides = load_overrides(OVERRIDES)
+    overrides = load_overrides(overrides_path)
     used: set[tuple[str, ...]] = set()
     changed = new_rows = 0
     for name, target in sorted(target_tables.items()):
-        table_changed, table_new = translate_table(source_tables[name], target, overrides, used)
+        table_changed, table_new = translate_table(source_tables.get(name), target, overrides, used)
         changed += table_changed
         new_rows += table_new
         save_table(target)
@@ -206,9 +215,9 @@ def patch_scene_assets(data_root: Path) -> dict[str, int]:
     return counts
 
 
-def validate_translations(data_root: Path) -> None:
+def validate_translations(data_root: Path, overrides_path: Path = OVERRIDES) -> None:
     tables, _ = android_tables(data_root)
-    overrides = load_overrides(OVERRIDES)
+    overrides = load_overrides(overrides_path)
     for (name, identity, field, match_en), expected in overrides.items():
         table = tables[name]
         headers = table.rows[0]
@@ -238,7 +247,11 @@ def validate_translations(data_root: Path) -> None:
         raise RuntimeError(f"untranslated Android CJK remains: {cjk[:10]}")
 
 
-def validate_font(data_root: Path, node) -> dict[str, int | float | str]:
+def validate_font(
+    data_root: Path,
+    node,
+    overrides_path: Path = OVERRIDES,
+) -> dict[str, int | float | str]:
     environment = UnityPy.load(str(data_root / "sharedassets0.assets"))
     reader = next(
         obj for obj in environment.objects
@@ -246,7 +259,7 @@ def validate_font(data_root: Path, node) -> dict[str, int | float | str]:
     )
     font = reader.parse_as_dict(node=node, check_read=False)
     characters = {int(item["m_Unicode"]) for item in font["m_CharacterTable"]}
-    expected = {ord(character) for character in required_characters()}
+    expected = {ord(character) for character in required_characters(overrides_path)}
     if not expected <= characters or (
         len(font["m_CharacterTable"]),
         len(font["m_GlyphTable"]),
@@ -289,10 +302,20 @@ def validate_font(data_root: Path, node) -> dict[str, int | float | str]:
     }
 
 
-def build(base_apk: Path, abi_apk: Path, release_zip: Path, output_root: Path) -> dict:
+def build(
+    base_apk: Path,
+    abi_apk: Path,
+    release_zip: Path,
+    output_root: Path,
+    manifest_path: Path = SOURCE_MANIFEST,
+    overrides_path: Path = OVERRIDES,
+    patch_version: str = "v1.010",
+) -> dict:
     if output_root.exists():
         raise RuntimeError(f"refusing to overwrite output: {output_root}")
-    source_manifest = verify_inputs(base_apk, abi_apk, release_zip)
+    if not re.fullmatch(r"v\d+\.\d+", patch_version):
+        raise RuntimeError(f"invalid patch version: {patch_version}")
+    source_manifest = verify_inputs(base_apk, abi_apk, release_zip, manifest_path)
     output_root.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="yc-android-v1008-") as temp_value:
         temp = Path(temp_value)
@@ -311,30 +334,35 @@ def build(base_apk: Path, abi_apk: Path, release_zip: Path, output_root: Path) -
         if not source_root.is_dir():
             raise RuntimeError("official v1.006 Data directory not found")
 
-        translation = patch_translations(source_root, data_root)
+        translation = patch_translations(source_root, data_root, overrides_path)
         node = make_font_node_from_il2cpp(
             abi / "lib/arm64-v8a/libil2cpp.so",
             data_root / "Managed/Metadata/global-metadata.dat",
         )
         font_output = temp / "sharedassets0.assets-pretendard"
         font = rebuild_android_pretendard_font(
-            data_root / "sharedassets0.assets", font_output, node=node
+            data_root / "sharedassets0.assets",
+            font_output,
+            node=node,
+            overrides_path=overrides_path,
         )
         font_output.replace(data_root / "sharedassets0.assets")
         scenes = patch_scene_assets(data_root)
 
-        validate_translations(data_root)
+        validate_translations(data_root, overrides_path)
         validate_static_labels(data_root)
         validate_header_alignment(data_root)
         validate_party_layout(data_root / "level1", data_root / "sharedassets1.assets")
-        font_validation = validate_font(data_root, node)
+        font_validation = validate_font(data_root, node, overrides_path)
         output_splits = {
             name: resplit_asset(data_root, name, keep_merged=name == "sharedassets1.assets")
             for name in MERGED_ASSETS
         }
 
         unsigned = temp / "unsigned.apk"
-        aligned = output_root / "your-chronicle-2.7.14-ko-v1.008-aligned.apk"
+        aligned = output_root / (
+            f"your-chronicle-{source_manifest['game_version']}-ko-{patch_version}-aligned.apk"
+        )
         build_unsigned(base_apk, abi_apk, staging, unsigned)
         with zipfile.ZipFile(unsigned, "a") as archive:
             archive.write(
@@ -367,8 +395,25 @@ def main() -> None:
     parser.add_argument("abi_apk", type=Path)
     parser.add_argument("release_zip", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--manifest", type=Path, default=SOURCE_MANIFEST)
+    parser.add_argument("--overrides", type=Path, default=OVERRIDES)
+    parser.add_argument("--patch-version", default="v1.010")
     args = parser.parse_args()
-    print(json.dumps(build(args.base_apk, args.abi_apk, args.release_zip, args.output), ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            build(
+                args.base_apk,
+                args.abi_apk,
+                args.release_zip,
+                args.output,
+                args.manifest,
+                args.overrides,
+                args.patch_version,
+            ),
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
