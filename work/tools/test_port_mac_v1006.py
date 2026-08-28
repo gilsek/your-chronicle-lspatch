@@ -231,6 +231,37 @@ class TranslationPortTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "changed source text needs review"):
             translate_table(source, target, {}, set())
 
+    def test_new_table_requires_explicit_translation_for_every_field(self) -> None:
+        headers = [
+            "id",
+            "US name",
+            "JP name",
+            "CN name",
+            "US description",
+            "JP description",
+            "CN description",
+        ]
+        target = Table(
+            "[Translation]New",
+            [headers, ["key", "New", "新", "新增", "Description", "説明", "描述"]],
+            None,
+            None,
+        )
+        overrides = {
+            ("[Translation]New", "key", "name"): "신규",
+            ("[Translation]New", "key", "description"): "설명",
+        }
+        used: set[tuple[str, str, str]] = set()
+
+        changed, new_rows = translate_table(None, target, overrides, used)
+
+        self.assertEqual((changed, new_rows), (2, 1))
+        self.assertEqual(target.rows[1][3::3], ["신규", "설명"])
+        self.assertEqual(used, set(overrides))
+
+        with self.assertRaisesRegex(RuntimeError, "untranslated current row"):
+            translate_table(None, target, {}, set())
+
     def test_backers_translation_cannot_be_replaced_by_server_revision(self) -> None:
         headers = [
             "24",

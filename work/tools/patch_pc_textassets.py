@@ -163,30 +163,32 @@ def select_source_row(
 
 
 def translate_table(
-    source: Table,
+    source: Table | None,
     target: Table,
     overrides: dict[tuple[str, ...], str],
     used_overrides: set[tuple[str, ...]],
 ) -> tuple[int, int]:
-    source_headers, target_headers = source.rows[0], target.rows[0]
-    source_groups, _ = language_groups(source_headers)
+    target_headers = target.rows[0]
     target_groups, _ = language_groups(target_headers)
-    if set(source_groups) != set(target_groups):
-        raise RuntimeError(f"language fields changed: {target.name}")
-    source_key = identity_header(source_headers)
     target_key = identity_header(target_headers)
-    if bool(source_key) != bool(target_key):
-        raise RuntimeError(f"identity schema changed: {target.name}")
+    source_headers = source.rows[0] if source else target_headers
+    source_groups, _ = language_groups(source_headers)
+    source_key = identity_header(source_headers) if source else target_key
+    if source:
+        if set(source_groups) != set(target_groups):
+            raise RuntimeError(f"language fields changed: {target.name}")
+        if bool(source_key) != bool(target_key):
+            raise RuntimeError(f"identity schema changed: {target.name}")
 
     by_identity: dict[str, list[list[str]]] = defaultdict(list)
-    if source_key:
+    if source and source_key:
         for row in source.rows[1:]:
             by_identity[row_value(row, source_headers, source_key)].append(row)
 
     changed = new_rows = 0
     for row in target.rows[1:]:
         identity = row_value(row, target_headers, target_key) if target_key else ""
-        candidates = by_identity.get(identity, []) if target_key else source.rows[1:]
+        candidates = by_identity.get(identity, []) if target_key else (source.rows[1:] if source else [])
         source_row = select_source_row(
             target.name, identity, row, candidates, source_headers, target_headers, target_groups
         )
@@ -312,8 +314,6 @@ def port_assets(
     changed = new_rows = 0
     for name, target in sorted(target_tables.items()):
         source = source_tables.get(name)
-        if source is None:
-            raise RuntimeError(f"new table needs explicit handling: {name}")
         table_changed, table_new = translate_table(source, target, overrides, used_overrides)
         changed += table_changed
         new_rows += table_new
