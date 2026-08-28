@@ -6,6 +6,7 @@ import unittest
 import struct
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -14,7 +15,7 @@ from build_mac_v1006_port import EXPECTED_FILES, verify_inputs
 from capture_pc_source_manifest import create_manifest
 from patch_pc_textassets import BACKERS_LOCAL_VERSION, Table, port_mono_payload, translate_table
 from patch_pc_scene_static_text import current_m_text, game_object_path_id
-from patch_pc_header_alignment import alignment_field
+from patch_pc_header_alignment import TMP_TYPE_HASH, alignment_field, header_reader
 from patch_party_layout import horizontal_bounds, tmp_alignment_offsets
 from rebuild_pretendard_tmp_font import (
     ANDROID_HANGUL_GLYPH_GAP,
@@ -166,6 +167,18 @@ class TranslationPortTest(unittest.TestCase):
         struct.pack_into("<I", raw, 88, 4)
         struct.pack_into("<i", raw, 316, 1)
         self.assertEqual(alignment_field(RawReader(bytes(raw))), (316, 1))
+
+    def test_header_reader_uses_tmp_type_among_components(self) -> None:
+        wrong = SimpleNamespace(type=SimpleNamespace(name="MonoBehaviour"), serialized_type=SimpleNamespace(old_type_hash=b"wrong"))
+        expected = SimpleNamespace(type=SimpleNamespace(name="MonoBehaviour"), serialized_type=SimpleNamespace(old_type_hash=TMP_TYPE_HASH))
+        graph = SimpleNamespace(
+            root=lambda name: 1,
+            child=lambda parent, name: 2,
+            game_objects={2: SimpleNamespace(m_Component=[SimpleNamespace(component=SimpleNamespace(path_id=10)), SimpleNamespace(component=SimpleNamespace(path_id=11))])},
+            objects={10: wrong, 11: expected},
+        )
+
+        self.assertIs(header_reader(graph, 2), expected)
 
     def test_font_port_preserves_current_monobehaviour_header(self) -> None:
         source = b"S" * 28 + b"font payload"

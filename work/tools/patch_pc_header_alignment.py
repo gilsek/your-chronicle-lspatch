@@ -8,49 +8,85 @@ import struct
 import tempfile
 from pathlib import Path
 
-import UnityPy
+from patch_party_layout import AssetGraph
 
 
 TOOLS = Path(__file__).resolve().parent
 ASSET_TOOL = TOOLS / "pc_scene_labels_assets_tools" / "pc_scene_labels_assets_tools.csproj"
 
-# Section/menu header components in the clean Mac 2.7.14 level1. These
+# Section/menu header components in the current Mac level1. These
 # are intentionally explicit: ordinary buttons, dialogue text, and numeric
 # labels are not part of this alignment pass.
-TARGET_IDS = {
-    9222,  # Main Menu
-    9237,  # Statistics
-    9337,  # Upgrade Action
-    9339,  # Loop Action
-    9338,  # Next Action
-    9333,  # Dungeon
-    9336,  # Instant Action
-    9335,  # Area
-    9347,  # Wrath Menu
-    9364,  # Picture Menu
-    9496,  # Pride Menu
-    9589,  # Shop Menu
-    9703,  # Skill List
-    9692,  # Status Name
-    9762,  # Skill
-    9782,  # Shop Menu
-    9784,  # Skill Filter
-    9814,  # Inventory
-    9830,  # Title
-    9829,  # Title List
-    9981,  # Story Menu
-    9992,  # Skill Name
-    10022,  # Party Menu
-    10045,  # Routine Menu
-    9511,  # Status Level
-    9386,  # HP
-    9424,  # PATK / 물·공
-    9390,  # PDEF / 물·방
-    9395,  # MATK / 마·공
-    9904,  # MDEF / 마·방
-    9521,  # Default Skill
-    9826,  # Preferred Skill
-}
+TMP_TYPE_HASH = bytes.fromhex("cf62aad97f6c2dd5d482e2509c6c9528")
+TARGET_PATHS = (
+    "Canvas/InnerCanvas/ToggleGroupCanvasCanvas/LabelBackImage(CM)/[Text (TMP)]MainMenu",
+    "Canvas/FullScreenCanvas/StatisticsPanel(CM)/[Text (TMP)]Name_statistics(CM)",
+    "Canvas/InnerCanvas/MainCanvas/[View]Main/TopCanvas/[Horizontal]Canvas/[Upgrade]BackImage(CM)/[Text (TMP)]UpgradeAction",
+    "Canvas/InnerCanvas/MainCanvas/[View]Main/TopCanvas/[Horizontal]Canvas/[Loop]BackImage(CM)/[Text (TMP)]LoopAction",
+    "Canvas/InnerCanvas/MainCanvas/[View]Main/TopCanvas/[Horizontal]Canvas/[Next]BackImage(CM)/[Text (TMP)]NextAction",
+    "Canvas/InnerCanvas/MainCanvas/[View]Main/TopCanvas/[Horizontal]Canvas/[Dungeon]BackImage(CM)/[Text (TMP)]Dungeon",
+    "Canvas/InnerCanvas/MainCanvas/[View]Main/TopCanvas/[Horizontal]Canvas/[Instant]BackImage(CM)/[Text (TMP)]InstantAction",
+    "Canvas/InnerCanvas/MainCanvas/[View]Main/TopCanvas/[Horizontal]Canvas/[Area]BackImage(CM)/[Text (TMP)]Area",
+    "Canvas/InnerCanvas/MainCanvas/[View]RoutineParent/[Canvas]Views/[View]Wrath/OverHeader/[Text (TMP)]Menu",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]Bestiary/[Canvas]BestiaryDisplay/[Canvas]PictureMenu/BackImage(CM)/[Text (TMP)]PictureMenu",
+    "Canvas/InnerCanvas/MainCanvas/[View]RoutineParent/[Canvas]Views/[View]HardMode/PrideLabel/[Text (TMP)]PrideMenu",
+    "Canvas/InnerCanvas/MainCanvas/[View]Achievement/TopCanvas/BackImage2(CM)/[Text (TMP)]Menu",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/SkillCanvas/[Canvas]SkillListLabel/[Text (TMP)]SkillList(CM)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]StatusText/[Text]Name(TMP)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]SkillParty/[Text (TMP)]Skill(CM)",
+    "Canvas/InnerCanvas/MainCanvas/[View]Shop/TopCanvas/BackImage2(CM)/[Text (TMP)]Menu",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/SkillCanvas/[Canvas]SkillFilter/[Image]BackGround/[Text (TMP)]Title",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyEquipment/[View]UniqueEquipmentInventory/[UniqueEqiupment]Header/[Text (TMP)]InventoryLabel",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]Title/[Text (TMP)]Title(CM)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]Title/[Text (TMP)]TitleList(CM)",
+    "Canvas/InnerCanvas/MainCanvas/[View]Story/TopCanvas/BackImage2(CM)/[Text (TMP)]Menu",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]SkillCanavas/[Text]Name(TMP)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/TopCanvas/BackImage(CM)/[Text (TMP)]PartyMenu",
+    "Canvas/InnerCanvas/MainCanvas/[View]RoutineParent/TopCanvas/[Routine]Header/BackImage2(CM)/[Text (TMP)]AbilityMenu",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]StatusText/[Text]Level(TMP)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]StatusText/[Text]HP(TMP)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]StatusText/[Text]Atk(TMP)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]StatusText/[Text]Def(TMP)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]StatusText/[Text]Matk(TMP)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]StatusText/[Text]Mdef(TMP)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]SkillCanavas/[Text]FirstLabel(TMP)",
+    "Canvas/InnerCanvas/MainCanvas/[View]PartyParent/[Canvas]Views/[View]PartyMain/PartyLabelCanvas/[Canvas]SkillCanavas/[Text]SecondLabel(TMP)",
+)
+
+
+def header_reader(graph: AssetGraph, game_object: int):
+    matches = [
+        graph.objects[component.component.path_id]
+        for component in graph.game_objects[game_object].m_Component
+        if graph.objects[component.component.path_id].type.name == "MonoBehaviour"
+        and graph.objects[component.component.path_id].serialized_type.old_type_hash == TMP_TYPE_HASH
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(f"expected one TMP header component, found {len(matches)}")
+    return matches[0]
+
+
+def target_readers(source: Path):
+    graph = AssetGraph(source)
+    paths: dict[str, list[int]] = {}
+    for original in graph.game_objects:
+        game_object = original
+        names = []
+        while game_object:
+            names.append(str(graph.game_objects[game_object].m_Name))
+            rect = graph.rect_by_game_object.get(game_object)
+            if rect is None:
+                break
+            father = graph.objects[rect].read().m_Father.path_id
+            game_object = graph.game_object_by_rect.get(father, 0)
+        paths.setdefault("/".join(reversed(names)), []).append(original)
+    readers = []
+    for path in TARGET_PATHS:
+        matches = paths.get(path, [])
+        if len(matches) != 1:
+            raise RuntimeError(f"expected one header at {path!r}, found {len(matches)}")
+        readers.append(header_reader(graph, matches[0]))
+    return readers
 
 
 def alignment_field(reader) -> tuple[int, int]:
@@ -65,15 +101,10 @@ def alignment_field(reader) -> tuple[int, int]:
 
 
 def create_manifest(source: Path, manifest: Path) -> int:
-    environment = UnityPy.load(str(source))
-    objects = {reader.path_id: reader for reader in environment.objects}
     lines = []
-    for path_id in sorted(TARGET_IDS):
-        reader = objects.get(path_id)
-        if reader is None or reader.type.name != "MonoBehaviour":
-            raise RuntimeError(f"final-release header component not found: {path_id}")
+    for reader in target_readers(source):
         alignment_offset, old_value = alignment_field(reader)
-        lines.append(f"{path_id}\t{alignment_offset}\t{old_value}\t2\n")
+        lines.append(f"{reader.path_id}\t{alignment_offset}\t{old_value}\t2\n")
     manifest.write_text("".join(lines), encoding="ascii")
     return len(lines)
 
