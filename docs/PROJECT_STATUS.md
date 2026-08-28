@@ -4,12 +4,12 @@
 
 ## 기준판
 
-- 현재 Mac 패치: `v1.010` / Steam `2.7.15` build `24956347`
-- Windows·Android 기준판: `v1.009` / 게임 `2.7.14`
-- 상태: Mac 자동 검증·설치·타이틀 화면 확인 완료, 실제 플레이 화면은 수동 확인 대상
+- 현재 패치: Mac·Windows·Android `v1.010` / 게임 `2.7.15`
+- Steam build: Mac·Windows `24956347`
+- 상태: 세 플랫폼 빌드·설치 완료, Android 실제 게임 화면 확인 완료
 - 플랫폼별 재현 기준: [PROJECT_BASELINE.md](PROJECT_BASELINE.md)
 
-`v1.009`는 최종 폰트 보정본을 유지하면서 마법 수업의 상급 표기를 통일하고 `수냉 마법`을 `수류 마법`으로 정리한 번역 갱신판이다. 전체 빌드 기준점은 `v1.008`을 유지한다.
+`v1.010`은 2.7.15 신규 로그 태그와 탐욕·폭식 기능 문구를 번역하고 세 플랫폼의 최신 원본 자산에 다시 적용한 패치다. 전체 빌드 원칙은 `v1.008` 기준점을 유지한다.
 
 ## Steam Mac 2.7.15 v1.010
 
@@ -23,26 +23,26 @@
 - 폰트: 대상 override의 새 글자를 포함한 Pretendard 1,288자 atlas 검증 완료
 - 실행 확인: 설치 파일 해시 일치 및 2.7.15 한글 타이틀 화면 확인, 실제 플레이 화면은 수동 검수 범위
 
-## Android 2.7.14 v1.009
+## Android 2.7.15 v1.010
 
 - 원본: 패드 `TB373FU`에서 추출한 공식 `base.apk`와 `split_config.arm64_v8a.apk`
-- 원본 정보·해시: `work/translation/android_2.7.14_source.json`
+- 원본 정보·해시: `work/translation/android_2.7.15_source.json`
 - 빌드 진입점: `work/tools/build_android_v1008.py`
 - 병행 설치 패키지: `com.SamuraiGames.YourChronicle.ko`
-- 게임 버전/versionCode: `2.7.14` / `6117`
-- 적용 결과: 번역표 72개, 번역 필드 13,623개, 현재 버전 신규 행 42개
+- 게임 버전/versionCode: `2.7.15` / `6120`
+- 적용 결과: 번역표 73개, 번역 필드 13,662개, 현재 버전 신규 행 72개
 - 폰트: Android 원본 TMP 20,928자 구조와 CJK를 유지하고 1,288개 슬롯에 Pretendard 40pt 한글 적용
 - 레이아웃: 정적 UI, 헤더 32개, PC·모바일 파티 4종과 스킬 값 8개 검증 완료
-- 설치 결과: 공식 패키지와 병행 설치, 설치된 APK SHA-256 일치 확인
-- GitHub Release: `v1.009`
+- 설치 결과: 기존 데이터 유지 덮어설치, 공식 패키지 보존, 실제 게임 내부 한글 UI 확인
 
-## Steam Windows 2.7.14 v1.009
+## Steam Windows 2.7.15 v1.010
 
-- 원본: Steam build `24582131`, depot manifest `1104868424599459315`
-- 원본 정보·해시: `work/translation/windows_2.7.14_source.json`
+- 원본: Steam build `24956347`, depot manifest `6600195227648507346`
+- 원본 정보·해시: `work/translation/windows_2.7.15_source.json`
 - 빌드 진입점: `work/tools/build_windows_v1008.py`
 - Windows `GameAssembly.dll`과 metadata에서 전용 TMP type tree 생성
-- 번역·정적 라벨·헤더·파티 레이아웃·Pretendard 검증 후 Win11 Steam판 적용 완료
+- 번역 13,662필드·신규 72행, 정적 라벨·헤더 32개·파티 레이아웃·Pretendard 검증 통과
+- 설치 결과: Win11 Steam판 8개 자산 적용 및 빌드 manifest 해시 일치, 실제 화면은 수동 검수 범위
 
 Android `2.7.13`/`v1.003`은 Git 이력에만 남기는 이전 기준판이다. 신규 작업의 입력은 이 릴리스 자산이 아니라 `v1.008`의 번역·폰트·패치 코드와 대상 플랫폼의 깨끗한 클라이언트다.
 

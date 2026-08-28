@@ -12,8 +12,8 @@ from rebuild_pretendard_tmp_font import make_windows_font_node
 
 
 WORKSPACE = Path(__file__).resolve().parents[2]
-SOURCE_MANIFEST = WORKSPACE / "work/translation/windows_2.7.14_source.json"
-OVERRIDES = WORKSPACE / "work/translation/mac_2.7.14_overrides.csv"
+SOURCE_MANIFEST = WORKSPACE / "work/translation/windows_2.7.15_source.json"
+OVERRIDES = WORKSPACE / "work/translation/mac_2.7.15_overrides.csv"
 
 
 def build(

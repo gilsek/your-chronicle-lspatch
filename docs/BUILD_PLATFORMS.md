@@ -41,16 +41,16 @@ Mac은 현재 Mac MonoBehaviour 헤더와 object ID를 보존한 뒤 PC용 Prete
 - `YourChronicle_Data`
 - 실행 파일 옆의 `GameAssembly.dll`
 - `YourChronicle_Data/il2cpp_data/Metadata/global-metadata.dat`
-- `work/translation/windows_2.7.14_source.json`
+- `work/translation/windows_2.7.15_source.json`
 
 깨끗한 Windows 클라이언트를 받은 최초 1회에 manifest를 만든다.
 
 ```powershell
 py work/tools/capture_pc_source_manifest.py `
-  windows 2.7.14 `
+  windows 2.7.15 `
   "C:\path\to\YourChronicle_Data" `
   "C:\path\to\your-chronicle-mac-ko-v1.006.zip" `
-  work\translation\windows_2.7.14_source.json
+  work\translation\windows_2.7.15_source.json
 ```
 
 빌드:
@@ -59,10 +59,12 @@ py work/tools/capture_pc_source_manifest.py `
 py work/tools/build_windows_v1008.py `
   "C:\path\to\your-chronicle-mac-ko-v1.006.zip" `
   "C:\path\to\YourChronicle_Data" `
-  "C:\path\to\output-windows"
+  "C:\path\to\output-windows" `
+  --manifest work\translation\windows_2.7.15_source.json `
+  --overrides work\translation\mac_2.7.15_overrides.csv
 ```
 
-Windows 빌더는 Windows `GameAssembly.dll`에서 TMP type tree를 만들고 Windows 원본 폰트를 재생성한다. v1.006 ZIP의 Mac 폰트 payload나 atlas는 이식하지 않는다. Steam build `24582131`의 깨끗한 Windows 2.7.14 원본으로 전체 빌드와 자동 검증을 통과했다. 출력 디렉터리의 8개 asset 파일과 `build-manifest.json`을 보관하고, 적용할 때는 asset 파일만 `YourChronicle_Data`에 복사한다.
+Windows 빌더는 Windows `GameAssembly.dll`에서 TMP type tree를 만들고 Windows 원본 폰트를 재생성한다. v1.006 ZIP의 Mac 폰트 payload나 atlas는 이식하지 않는다. Steam build `24956347`의 깨끗한 Windows 2.7.15 원본으로 전체 빌드와 자동 검증을 통과했다. 출력 디렉터리의 8개 asset 파일과 `build-manifest.json`을 보관하고, 적용할 때는 asset 파일만 `YourChronicle_Data`에 복사한다.
 
 ## Android
 
@@ -70,7 +72,7 @@ Windows 빌더는 Windows `GameAssembly.dll`에서 TMP type tree를 만들고 Wi
 
 - 공식 `base.apk`
 - 공식 `split_config.arm64_v8a.apk`
-- `work/translation/android_2.7.14_source.json`
+- `work/translation/android_2.7.15_source.json`
 
 빌드:
 
@@ -79,15 +81,18 @@ python3 work/tools/build_android_v1008.py \
   /path/to/base.apk \
   /path/to/split_config.arm64_v8a.apk \
   /path/to/your-chronicle-mac-ko-v1.006.zip \
-  /path/to/output-android
+  /path/to/output-android \
+  --manifest work/translation/android_2.7.15_source.json \
+  --overrides work/translation/mac_2.7.15_overrides.csv \
+  --patch-version v1.010
 ```
 
 서명:
 
 ```sh
 python3 work/tools/sign_apk_with_keychain.py \
-  /path/to/output-android/your-chronicle-2.7.14-ko-v1.008-aligned.apk \
-  /path/to/output-android/your-chronicle-2.7.14-ko-v1.008-signed.apk
+  /path/to/output-android/your-chronicle-2.7.15-ko-v1.010-aligned.apk \
+  /path/to/output-android/your-chronicle-android-ko-v1.010.apk
 ```
 
 Android는 PC용 전체 폰트 재생성 함수를 사용하지 않는다. 원본 TMP 폰트의 문자·glyph·used/free rect 길이와 CJK를 유지하고 단독 참조 CJK 슬롯 1,288개만 Pretendard 한글로 교체한다. 40pt atlas에는 데스크톱 `-3/86em`과 같은 비율인 약 `-1.40px` 광학 자간과 `normalStyle 0.35`를 적용한다. `sharedassets1.assets`는 정상 Android 패키징과 동일하게 병합본과 split 파일을 함께 넣는다.

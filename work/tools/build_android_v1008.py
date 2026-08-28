@@ -21,8 +21,8 @@ import UnityPy
 
 TOOLS = Path(__file__).resolve().parent
 WORKSPACE = TOOLS.parents[1]
-SOURCE_MANIFEST = WORKSPACE / "work/translation/android_2.7.14_source.json"
-OVERRIDES = WORKSPACE / "work/translation/mac_2.7.14_overrides.csv"
+SOURCE_MANIFEST = WORKSPACE / "work/translation/android_2.7.15_source.json"
+OVERRIDES = WORKSPACE / "work/translation/mac_2.7.15_overrides.csv"
 SPLIT_SIZE = 1024 * 1024
 MERGED_ASSETS = ("sharedassets0.assets", "sharedassets1.assets", "level1")
 
