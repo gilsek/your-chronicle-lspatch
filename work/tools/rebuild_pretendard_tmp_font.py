@@ -124,9 +124,9 @@ def glyph_box(font: ImageFont.FreeTypeFont, character: str) -> tuple[int, int, i
     return int(left), int(top), int(right), int(bottom)
 
 
-def required_characters() -> list[str]:
+def required_characters(overrides_path: Path = OVERRIDES) -> list[str]:
     values: list[str] = []
-    for path in (WORKBOOK, OVERRIDES):
+    for path in (WORKBOOK, overrides_path):
         with path.open(encoding="utf-8-sig", newline="") as handle:
             values.extend(row.get("ko", "") for row in csv.DictReader(handle))
     values.extend(chr(codepoint) for codepoint in range(0x3131, 0x3164))
@@ -313,6 +313,7 @@ def rebuild_pretendard_font(
     font_path: Path = FONT_PATH,
     node: TypeTreeNode | None = None,
     normal_style: float = 0.0,
+    overrides_path: Path = OVERRIDES,
 ) -> dict[str, int | float | str]:
     if destination_asset.exists():
         raise RuntimeError(f"refusing to overwrite output: {destination_asset}")
@@ -337,7 +338,7 @@ def rebuild_pretendard_font(
     material_reader = next(reader for reader in environment.objects if reader.path_id == material_path_id)
 
     source_font = ImageFont.truetype(str(font_path), POINT_SIZE)
-    codepoints = required_characters()
+    codepoints = required_characters(overrides_path)
     glyph_templates = sorted(font_data["m_GlyphTable"], key=lambda entry: int(entry["m_Index"]))
     if len(codepoints) > len(glyph_templates):
         raise RuntimeError("current TMP font does not provide enough glyph records")

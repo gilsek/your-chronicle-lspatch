@@ -167,8 +167,8 @@ def fixed_label_values() -> list[str]:
     raise RuntimeError("KO static-label map not found")
 
 
-def validate_overrides(output_root: Path) -> None:
-    overrides = load_overrides(OVERRIDES)
+def validate_overrides(output_root: Path, overrides_path: Path = OVERRIDES) -> None:
+    overrides = load_overrides(overrides_path)
     tables, _ = load_tables(output_root)
     for (name, identity, field, match_en), expected in overrides.items():
         table = tables[name]
@@ -280,6 +280,7 @@ def validate_font(
     output_root: Path,
     node=None,
     platform: str = "macos",
+    overrides_path: Path = OVERRIDES,
 ) -> dict[str, int | float | str]:
     current = UnityPy.load(str(current_root / "sharedassets0.assets"))
     output = UnityPy.load(str(output_root / "sharedassets0.assets"))
@@ -342,7 +343,7 @@ def validate_font(
         raise RuntimeError("Pretendard material gradient scale does not match atlas padding")
 
     tables, _ = load_tables(output_root)
-    texts = list(load_overrides(OVERRIDES).values()) + fixed_label_values()
+    texts = list(load_overrides(overrides_path).values()) + fixed_label_values()
     for table in tables.values():
         headers = table.rows[0]
         groups, _ = language_groups(headers)
@@ -369,6 +370,7 @@ def validate_output(
     output_root: Path,
     node=None,
     platform: str = "macos",
+    overrides_path: Path = OVERRIDES,
 ) -> dict:
     missing = [name for name in EXPECTED_FILES if not (output_root / name).is_file()]
     if missing:
@@ -377,11 +379,19 @@ def validate_output(
         UnityPy.load(str(output_root / name))
         if sha256(source_root / name) == sha256(output_root / name):
             raise RuntimeError(f"whole v1.006 asset was copied: {name}")
-    validate_overrides(output_root)
+    validate_overrides(output_root, overrides_path)
     validate_static_labels(output_root)
     validate_header_alignment(output_root)
     validate_party_layout(output_root / "level1", output_root / "sharedassets1.assets")
-    return {"font": validate_font(current_root, output_root, node=node, platform=platform)}
+    return {
+        "font": validate_font(
+            current_root,
+            output_root,
+            node=node,
+            platform=platform,
+            overrides_path=overrides_path,
+        )
+    }
 
 
 def build(
@@ -390,6 +400,7 @@ def build(
     output_root: Path,
     *,
     manifest_path: Path = SOURCE_MANIFEST,
+    overrides_path: Path = OVERRIDES,
     platform: str = "macos",
     node=None,
     port_source_font: bool = True,
@@ -411,7 +422,7 @@ def build(
             source_root,
             current_root,
             intermediate,
-            OVERRIDES,
+            overrides_path,
             port_source_font=port_source_font,
         )
         font_asset = temp / "sharedassets0.assets-pretendard"
@@ -421,12 +432,20 @@ def build(
             None,
             node=font_node,
             normal_style=NORMAL_STYLE,
+            overrides_path=overrides_path,
         )
         font_asset.replace(intermediate / "sharedassets0.assets")
         for name in ("level0", "level1"):
             shutil.copy2(current_root / name, intermediate / name)
         static_counts = patch_static_assets(intermediate, output_root)
-        validation = validate_output(source_root, current_root, output_root, node=font_node, platform=platform)
+        validation = validate_output(
+            source_root,
+            current_root,
+            output_root,
+            node=font_node,
+            platform=platform,
+            overrides_path=overrides_path,
+        )
 
     result = {
         "source": manifest,
@@ -447,12 +466,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("release_zip", type=Path)
     parser.add_argument("current_data", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--manifest", type=Path, default=SOURCE_MANIFEST)
+    parser.add_argument("--overrides", type=Path, default=OVERRIDES)
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    result = build(args.release_zip, args.current_data, args.output)
+    result = build(
+        args.release_zip,
+        args.current_data,
+        args.output,
+        manifest_path=args.manifest,
+        overrides_path=args.overrides,
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

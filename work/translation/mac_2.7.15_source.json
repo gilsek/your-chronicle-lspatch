@@ -1,0 +1,21 @@
+{
+  "platform": "macos",
+  "game_version": "2.7.15",
+  "steam": {
+    "app_id": "1546320",
+    "depot_id": "1546322",
+    "manifest_id": "8182940308975118902",
+    "build_id": "24956347"
+  },
+  "v1.006_zip_sha256": "65de1ace89798464ed6d53cd75b83a38f53e4d4ddec1f0861b4670ade9d10948",
+  "clean_files": {
+    "resources.assets": "6b2f0e97bf042a5b0ca7b42ba094046233aa108ee41ff6a34ca2a2df2b058ce3",
+    "resources.assets.resS": "383696a965bcdb3b7b621ae7ba2a5c75d47aa1e0d7a416a2f6678433c6956e37",
+    "sharedassets0.assets": "413567cfce9ed3831e9f2cd4845f24f30193e15d437966e4497fad2e2d8f9979",
+    "sharedassets0.assets.resS": "5fdadaa10ed857a9baec0636393c7226cbf13c3fb0262d6b5172399b99ad9119",
+    "sharedassets1.assets": "08525bda80a9e8ff73912c981b5b11aab43eeaa118bccd70005f79e4392ae2d8",
+    "sharedassets1.assets.resS": "512e71e27dda39d1f3fb860028fa0803cdfd5822eb1bf696a84b2bf0a43bbd56",
+    "level0": "70ab4b656f348c4a874d57dfaeba133b142cdc8497b3b67b581a5650b7ddd808",
+    "level1": "1fb116b026a9317bfb65883f832ba4e22d17c17480ee0014e3d6fb101c4e02fc"
+  }
+}

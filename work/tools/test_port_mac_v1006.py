@@ -153,6 +153,13 @@ class TranslationPortTest(unittest.TestCase):
         self.assertNotIn("댊", characters)
         self.assertNotIn("봼", characters)
 
+    def test_pretendard_character_source_uses_selected_overrides(self) -> None:
+        with tempfile.TemporaryDirectory() as value:
+            overrides = Path(value) / "overrides.csv"
+            overrides.write_text("asset,id,field,ko,match_en\nTest,key,name,춥다,\n", encoding="utf-8")
+
+            self.assertIn("춥", required_characters(overrides))
+
     def test_party_rect_bounds_cover_pc_and_mobile_anchor_styles(self) -> None:
         self.assertEqual(horizontal_bounds(0, 610, 38, -328, 0, 1, 0.5), (202, 282))
         self.assertEqual(horizontal_bounds(0, 610, -126, 282, 1, 1, 1), (202, 282))
