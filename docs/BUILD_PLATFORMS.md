@@ -1,11 +1,11 @@
-# 플랫폼별 v1.008 빌드
+# 플랫폼별 빌드
 
 Mac, Windows, Android는 번역 규칙과 Pretendard 원본만 공유한다. 한 플랫폼에서 생성한 Unity asset이나 패치 결과를 다른 플랫폼의 입력으로 사용하지 않는다.
 
 ## 공통 입력
 
 - `work/translation/translation_workbook.final.csv`
-- `work/translation/mac_2.7.14_overrides.csv`
+- 대상 버전의 플랫폼별 override CSV
 - `work/fonts/pretendard/Pretendard-Regular.ttf`
 - 공식 v1.006 ZIP: 번역 문자열을 읽는 용도로만 사용
 - 대상 플랫폼의 깨끗한 최신 클라이언트
@@ -18,7 +18,8 @@ Mac, Windows, Android는 번역 규칙과 Pretendard 원본만 공유한다. 한
 
 - `YourChronicle.app/Contents/Resources/Data`
 - `YourChronicle.app/Contents/Frameworks/GameAssembly.dylib`
-- `work/translation/mac_2.7.14_source.json`
+- `work/translation/mac_2.7.15_source.json`
+- `work/translation/mac_2.7.15_overrides.csv`
 
 빌드:
 
@@ -26,7 +27,9 @@ Mac, Windows, Android는 번역 규칙과 Pretendard 원본만 공유한다. 한
 python3 work/tools/build_macos_v1008.py \
   /path/to/your-chronicle-mac-ko-v1.006.zip \
   "/path/to/YourChronicle.app/Contents/Resources/Data" \
-  /path/to/output-macos
+  /path/to/output-macos \
+  --manifest work/translation/mac_2.7.15_source.json \
+  --overrides work/translation/mac_2.7.15_overrides.csv
 ```
 
 Mac은 현재 Mac MonoBehaviour 헤더와 object ID를 보존한 뒤 PC용 Pretendard 86pt atlas를 생성한다. Windows와 동일하게 한글 `-3px` 광학 자간과 `normalStyle 0.35`를 적용한다. 출력 디렉터리의 8개 파일과 `build-manifest.json`을 게임 Data 디렉터리에 적용한다.

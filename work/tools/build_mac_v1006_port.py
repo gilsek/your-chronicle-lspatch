@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and validate a 2.7.14 Mac patch from the official v1.006 release."""
+"""Build and validate a current Mac patch from the official v1.006 translation donor."""
 
 from __future__ import annotations
 
