@@ -29,7 +29,7 @@
 ## 배포 구성
 
 - Git 저장소: 패치 코드와 작업 문서
-- GitHub Release 첨부파일: `your-chronicle-windows-ko-v1.009.zip`
+- 배포 ZIP: `your-chronicle-windows-ko-v1.011.zip` (Steam 2.7.16)
 - ZIP 내용: `YourChronicle_Data` 아래의 PC 한패 파일 8개와 이 안내문
 
 원본 게임 파일, APK, 서명 키, 임시 빌드 산출물은 배포파일에 포함하지 않습니다.

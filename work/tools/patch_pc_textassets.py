@@ -21,7 +21,7 @@ import UnityPy
 
 TOOLS = Path(__file__).resolve().parent
 WORKSPACE = TOOLS.parents[1]
-DEFAULT_OVERRIDES = WORKSPACE / "work/translation/mac_2.7.14_overrides.csv"
+DEFAULT_OVERRIDES = WORKSPACE / "work/translation/mac_2.7.16_overrides.csv"
 ASSET_NAMES = ("resources.assets", "sharedassets0.assets", "sharedassets1.assets")
 TABLE_NAMES = {
     "UniqueEquipmentNameList",

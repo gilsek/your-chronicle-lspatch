@@ -1,29 +1,30 @@
 # 유어 크로니클 한글 패치 — 현재 프로젝트 상태
 
-최종 갱신: 2026-08-28
+최종 갱신: 2026-09-01
 
 ## 기준판
 
-- 현재 패치: Mac·Windows·Android `v1.010` / 게임 `2.7.15`
-- Steam build: Mac·Windows `24956347`
-- 상태: 세 플랫폼 빌드·설치 완료, Android 실제 게임 화면 확인 완료
+- 현재 패치: Mac·Windows `v1.011` / Android `v1.010`
+- 게임 버전: Mac·Windows `2.7.16` / Android `2.7.15`
+- Steam build: Mac·Windows `25001959`
+- 상태: Mac·Windows 2.7.16 빌드·설치 완료, Android 공식 2.7.16 원본 대기
 - 플랫폼별 재현 기준: [PROJECT_BASELINE.md](PROJECT_BASELINE.md)
 
-`v1.010`은 2.7.15 신규 로그 태그와 탐욕·폭식 기능 문구를 번역하고 세 플랫폼의 최신 원본 자산에 다시 적용한 패치다. 전체 빌드 원칙은 `v1.008` 기준점을 유지한다.
+`v1.011`은 2.7.16에서 변경된 터치 화면 명칭과 도움말·확인 문구, 신규 후원자·버전 기록을 번역하고 Mac·Windows 최신 원본에 다시 적용한 패치다. Android는 공식 2.7.16 APK가 확인될 때까지 `v1.010`을 유지한다. 전체 빌드 원칙은 `v1.008` 기준점을 유지한다.
 
-## Steam Mac 2.7.15 v1.010
+## Steam Mac 2.7.16 v1.011
 
-- 원본: Steam build `24956347`, depot manifest `8182940308975118902`
-- 원본 정보·해시: `work/translation/mac_2.7.15_source.json`
-- 추가 번역: `work/translation/mac_2.7.15_overrides.csv`
+- 원본: Steam build `25001959`, depot manifest `7340341471509385465`
+- 원본 정보·해시: `work/translation/mac_2.7.16_source.json`
+- 추가 번역: `work/translation/mac_2.7.16_overrides.csv`
 - 빌드 진입점: `work/tools/build_macos_v1008.py`
-- 적용 결과: 번역 필드 13,662개, 현재 버전 신규 행 72개
-- 신규 범위: 전체 로그 태그 9종, 탐욕·폭식의 일괄 기능과 설정, 후원자 장비·설명, 2.7.15 변경 기록
+- 적용 결과: 번역 필드 13,665개, 현재 버전 신규 행 74개
+- 신규 범위: 터치 화면 레이아웃 명칭·도움말·확인 문구, 신규 후원자 정보, 폭식·전체 로그 수정 문구, 2.7.16 변경 기록
 - 레이아웃: 이름·계층·TMP type hash로 헤더 32개를 탐색하고 파티 4종·스킬 값 8개를 검증
-- 폰트: 대상 override의 새 글자를 포함한 Pretendard 1,288자 atlas 검증 완료
-- 실행 확인: 설치 파일 해시 일치 및 2.7.15 한글 타이틀 화면 확인, 실제 플레이 화면은 수동 검수 범위
+- 폰트: 대상 override의 새 글자를 포함한 Pretendard 1,289자 atlas 검증 완료
+- 설치 결과: Mac Data 8개 자산 적용 및 빌드 manifest 해시 일치. 사용자 요청에 따라 화면 조작·스크린샷은 수행하지 않음
 
-## Android 2.7.15 v1.010
+## Android 2.7.15 v1.010 (유지)
 
 - 원본: 패드 `TB373FU`에서 추출한 공식 `base.apk`와 `split_config.arm64_v8a.apk`
 - 원본 정보·해시: `work/translation/android_2.7.15_source.json`
@@ -34,15 +35,16 @@
 - 폰트: Android 원본 TMP 20,928자 구조와 CJK를 유지하고 1,288개 슬롯에 Pretendard 40pt 한글 적용
 - 레이아웃: 정적 UI, 헤더 32개, PC·모바일 파티 4종과 스킬 값 8개 검증 완료
 - 설치 결과: 기존 데이터 유지 덮어설치, 공식 패키지 보존, 실제 게임 내부 한글 UI 확인
+- 2.7.16 상태: 공식 APK가 아직 확인되지 않아 새 빌드·설치를 보류하고 기존 설치판을 보존
 
-## Steam Windows 2.7.15 v1.010
+## Steam Windows 2.7.16 v1.011
 
-- 원본: Steam build `24956347`, depot manifest `6600195227648507346`
-- 원본 정보·해시: `work/translation/windows_2.7.15_source.json`
+- 원본: Steam build `25001959`, depot manifest `139753147025221411`
+- 원본 정보·해시: `work/translation/windows_2.7.16_source.json`
 - 빌드 진입점: `work/tools/build_windows_v1008.py`
 - Windows `GameAssembly.dll`과 metadata에서 전용 TMP type tree 생성
-- 번역 13,662필드·신규 72행, 정적 라벨·헤더 32개·파티 레이아웃·Pretendard 검증 통과
-- 설치 결과: Win11 Steam판 8개 자산 적용 및 빌드 manifest 해시 일치, 실제 화면은 수동 검수 범위
+- 번역 13,665필드·신규 74행, 정적 라벨·헤더 32개·파티 레이아웃·Pretendard 검증 통과
+- 설치 결과: Win11 Steam판 8개 자산 적용 및 빌드 manifest 해시 일치. 사용자 요청에 따라 화면 조작·스크린샷은 수행하지 않음
 
 Android `2.7.13`/`v1.003`은 Git 이력에만 남기는 이전 기준판이다. 신규 작업의 입력은 이 릴리스 자산이 아니라 `v1.008`의 번역·폰트·패치 코드와 대상 플랫폼의 깨끗한 클라이언트다.
 

@@ -19,8 +19,8 @@ import UnityPy
 
 TOOLS = Path(__file__).resolve().parent
 WORKSPACE = TOOLS.parents[1]
-SOURCE_MANIFEST = WORKSPACE / "work/translation/mac_2.7.14_source.json"
-OVERRIDES = WORKSPACE / "work/translation/mac_2.7.14_overrides.csv"
+SOURCE_MANIFEST = WORKSPACE / "work/translation/mac_2.7.16_source.json"
+OVERRIDES = WORKSPACE / "work/translation/mac_2.7.16_overrides.csv"
 EXPECTED_FILES = (
     "resources.assets",
     "resources.assets.resS",

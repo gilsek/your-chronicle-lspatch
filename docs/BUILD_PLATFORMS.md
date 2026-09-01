@@ -18,8 +18,8 @@ Mac, Windows, Android는 번역 규칙과 Pretendard 원본만 공유한다. 한
 
 - `YourChronicle.app/Contents/Resources/Data`
 - `YourChronicle.app/Contents/Frameworks/GameAssembly.dylib`
-- `work/translation/mac_2.7.15_source.json`
-- `work/translation/mac_2.7.15_overrides.csv`
+- `work/translation/mac_2.7.16_source.json`
+- `work/translation/mac_2.7.16_overrides.csv`
 
 빌드:
 
@@ -28,11 +28,11 @@ python3 work/tools/build_macos_v1008.py \
   /path/to/your-chronicle-mac-ko-v1.006.zip \
   "/path/to/YourChronicle.app/Contents/Resources/Data" \
   /path/to/output-macos \
-  --manifest work/translation/mac_2.7.15_source.json \
-  --overrides work/translation/mac_2.7.15_overrides.csv
+  --manifest work/translation/mac_2.7.16_source.json \
+  --overrides work/translation/mac_2.7.16_overrides.csv
 ```
 
-Mac은 현재 Mac MonoBehaviour 헤더와 object ID를 보존한 뒤 PC용 Pretendard 86pt atlas를 생성한다. Windows와 동일하게 한글 `-3px` 광학 자간과 `normalStyle 0.35`를 적용한다. 출력 디렉터리의 8개 파일과 `build-manifest.json`을 게임 Data 디렉터리에 적용한다.
+Mac은 현재 Mac MonoBehaviour 헤더와 object ID를 보존한 뒤 PC용 Pretendard 86pt atlas를 생성한다. Windows와 동일하게 한글 `-3px` 광학 자간과 `normalStyle 0.35`를 적용한다. 출력 디렉터리의 8개 파일과 `build-manifest.json`을 게임 Data 디렉터리에 적용한다. Steam build `25001959`의 2.7.16 원본으로 `v1.011` 빌드·해시 검증과 설치를 완료했다.
 
 ## Windows
 
@@ -41,16 +41,16 @@ Mac은 현재 Mac MonoBehaviour 헤더와 object ID를 보존한 뒤 PC용 Prete
 - `YourChronicle_Data`
 - 실행 파일 옆의 `GameAssembly.dll`
 - `YourChronicle_Data/il2cpp_data/Metadata/global-metadata.dat`
-- `work/translation/windows_2.7.15_source.json`
+- `work/translation/windows_2.7.16_source.json`
 
 깨끗한 Windows 클라이언트를 받은 최초 1회에 manifest를 만든다.
 
 ```powershell
 py work/tools/capture_pc_source_manifest.py `
-  windows 2.7.15 `
+  windows 2.7.16 `
   "C:\path\to\YourChronicle_Data" `
   "C:\path\to\your-chronicle-mac-ko-v1.006.zip" `
-  work\translation\windows_2.7.15_source.json
+  work\translation\windows_2.7.16_source.json
 ```
 
 빌드:
@@ -60,13 +60,15 @@ py work/tools/build_windows_v1008.py `
   "C:\path\to\your-chronicle-mac-ko-v1.006.zip" `
   "C:\path\to\YourChronicle_Data" `
   "C:\path\to\output-windows" `
-  --manifest work\translation\windows_2.7.15_source.json `
-  --overrides work\translation\mac_2.7.15_overrides.csv
+  --manifest work\translation\windows_2.7.16_source.json `
+  --overrides work\translation\mac_2.7.16_overrides.csv
 ```
 
-Windows 빌더는 Windows `GameAssembly.dll`에서 TMP type tree를 만들고 Windows 원본 폰트를 재생성한다. v1.006 ZIP의 Mac 폰트 payload나 atlas는 이식하지 않는다. Steam build `24956347`의 깨끗한 Windows 2.7.15 원본으로 전체 빌드와 자동 검증을 통과했다. 출력 디렉터리의 8개 asset 파일과 `build-manifest.json`을 보관하고, 적용할 때는 asset 파일만 `YourChronicle_Data`에 복사한다.
+Windows 빌더는 Windows `GameAssembly.dll`에서 TMP type tree를 만들고 Windows 원본 폰트를 재생성한다. v1.006 ZIP의 Mac 폰트 payload나 atlas는 이식하지 않는다. Steam build `25001959`의 깨끗한 Windows 2.7.16 원본으로 전체 빌드와 자동 검증을 통과했다. 출력 디렉터리의 8개 asset 파일과 `build-manifest.json`을 보관하고, 적용할 때는 asset 파일만 `YourChronicle_Data`에 복사한다.
 
 ## Android
+
+현재 확인 가능한 공식 Android APK는 2.7.15/versionCode `6120`이다. 9월 1일 2.7.16 공식 APK가 배포되기 전에는 PC 자산을 Android 입력으로 사용하지 않고 기존 `v1.010` 설치판을 유지한다.
 
 입력:
 
