@@ -68,13 +68,13 @@ Windows 빌더는 Windows `GameAssembly.dll`에서 TMP type tree를 만들고 Wi
 
 ## Android
 
-현재 확인 가능한 공식 Android APK는 2.7.15/versionCode `6120`이다. 9월 1일 2.7.16 공식 APK가 배포되기 전에는 PC 자산을 Android 입력으로 사용하지 않고 기존 `v1.010` 설치판을 유지한다.
+패드에서 공식 Android 2.7.16/versionCode `6121` APK와 `arm64-v8a` split을 추출해 새 source manifest를 만들었다. PC 자산을 Android 입력으로 사용하지 않는다.
 
 입력:
 
 - 공식 `base.apk`
 - 공식 `split_config.arm64_v8a.apk`
-- `work/translation/android_2.7.15_source.json`
+- `work/translation/android_2.7.16_source.json`
 
 빌드:
 
@@ -84,17 +84,17 @@ python3 work/tools/build_android_v1008.py \
   /path/to/split_config.arm64_v8a.apk \
   /path/to/your-chronicle-mac-ko-v1.006.zip \
   /path/to/output-android \
-  --manifest work/translation/android_2.7.15_source.json \
-  --overrides work/translation/mac_2.7.15_overrides.csv \
-  --patch-version v1.010
+  --manifest work/translation/android_2.7.16_source.json \
+  --overrides work/translation/mac_2.7.16_overrides.csv \
+  --patch-version v1.011
 ```
 
 서명:
 
 ```sh
 python3 work/tools/sign_apk_with_keychain.py \
-  /path/to/output-android/your-chronicle-2.7.15-ko-v1.010-aligned.apk \
-  /path/to/output-android/your-chronicle-android-ko-v1.010.apk
+  /path/to/output-android/your-chronicle-2.7.16-ko-v1.011-aligned.apk \
+  /path/to/output-android/your-chronicle-android-ko-v1.011.apk
 ```
 
 Android는 PC용 전체 폰트 재생성 함수를 사용하지 않는다. 원본 TMP 폰트의 문자·glyph·used/free rect 길이와 CJK를 유지하고 단독 참조 CJK 슬롯 1,288개만 Pretendard 한글로 교체한다. 40pt atlas에는 데스크톱 `-3/86em`과 같은 비율인 약 `-1.40px` 광학 자간과 `normalStyle 0.35`를 적용한다. `sharedassets1.assets`는 정상 Android 패키징과 동일하게 병합본과 split 파일을 함께 넣는다.

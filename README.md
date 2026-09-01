@@ -4,10 +4,10 @@
 
 ## 현재 기준판
 
-- 최신 패치: Mac·Windows `v1.011` / Android `v1.010`
-- 게임 버전: Mac·Windows `2.7.16` / Android `2.7.15`
+- 최신 패치: Mac·Windows·Android `v1.011`
+- 게임 버전: Mac·Windows·Android `2.7.16`
 - Steam build: Mac·Windows `25001959`
-- 상태: Mac·Windows 2.7.16 빌드·설치 완료, Android 공식 2.7.16 원본 대기
+- 상태: 세 플랫폼 2.7.16 빌드·설치 완료
 
 이번 기준판에는 전체 번역 workbook, 판타지 용어 사전·검증 기록, 텍스트/폰트/레이아웃 패치 스크립트와 Pretendard Regular 원본 폰트가 포함되어 있습니다.
 
@@ -32,11 +32,11 @@ Mac·Windows·Android의 서로 다른 입력과 명령은 [플랫폼별 빌드]
 
 `v1.011`은 Steam 업데이트로 교체된 2.7.16 자산에 전체 번역·Pretendard·정적 라벨·레이아웃을 다시 적용합니다. 터치 화면 레이아웃 명칭, 신규 후원자 정보, 폭식·전체 로그 수정 문구를 포함하며 입력 해시는 `work/translation/mac_2.7.16_source.json`, 추가 번역은 `work/translation/mac_2.7.16_overrides.csv`에 고정되어 있습니다.
 
-## Android 2.7.15
+## Android 2.7.16
 
-패드에서 추출한 공식 `base.apk`와 `arm64-v8a` split을 원본으로 사용하며, 입력 해시는 `work/translation/android_2.7.15_source.json`에 고정되어 있습니다. `work/tools/build_android_v1008.py`가 번역·Pretendard·정적 라벨·모바일 레이아웃을 현재 자산에 직접 적용합니다.
+패드에서 추출한 공식 `base.apk`와 `arm64-v8a` split을 원본으로 사용하며, 입력 해시는 `work/translation/android_2.7.16_source.json`에 고정되어 있습니다. `work/tools/build_android_v1008.py`가 번역·Pretendard·정적 라벨·모바일 레이아웃을 현재 자산에 직접 적용합니다.
 
-패드에는 공식 앱을 보존하고 `com.SamuraiGames.YourChronicle.ko` 패키지로 병행 설치했습니다. 현재 설치판은 게임 버전 `2.7.15`, versionCode `6120`이며 Android 2.7.16 공식 원본이 배포되면 갱신합니다.
+패드에는 공식 앱을 보존하고 `com.SamuraiGames.YourChronicle.ko` 패키지로 병행 설치했습니다. 게임 버전은 `2.7.16`, versionCode는 `6121`입니다.
 
 Android 폰트는 원본 CJK 폰트 테이블을 유지한 채 필요한 glyph 슬롯만 Pretendard 한글로 교체한다. PC/Mac용 전체 폰트 재생성 경로를 Android에 사용하면 안 된다.
 

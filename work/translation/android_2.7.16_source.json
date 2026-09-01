@@ -1,0 +1,12 @@
+{
+  "platform": "android",
+  "game_version": "2.7.16",
+  "version_code": 6121,
+  "package": "com.SamuraiGames.YourChronicle",
+  "device_model": "TB373FU",
+  "v1.006_zip_sha256": "65de1ace89798464ed6d53cd75b83a38f53e4d4ddec1f0861b4670ade9d10948",
+  "apk_sha256": {
+    "base.apk": "133dc57e2b294fbd8f47de241100a9169e8c806ebf22378b384d82df58e8920e",
+    "split_config.arm64_v8a.apk": "510bf77a8a70dc07f1c7aebb2e4642153ac8b14b1c74ca2c5e5cfc8fddafc6a3"
+  }
+}

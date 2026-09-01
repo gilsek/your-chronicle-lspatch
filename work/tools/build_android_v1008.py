@@ -21,8 +21,8 @@ import UnityPy
 
 TOOLS = Path(__file__).resolve().parent
 WORKSPACE = TOOLS.parents[1]
-SOURCE_MANIFEST = WORKSPACE / "work/translation/android_2.7.15_source.json"
-OVERRIDES = WORKSPACE / "work/translation/mac_2.7.15_overrides.csv"
+SOURCE_MANIFEST = WORKSPACE / "work/translation/android_2.7.16_source.json"
+OVERRIDES = WORKSPACE / "work/translation/mac_2.7.16_overrides.csv"
 SPLIT_SIZE = 1024 * 1024
 MERGED_ASSETS = ("sharedassets0.assets", "sharedassets1.assets", "level1")
 
@@ -309,7 +309,7 @@ def build(
     output_root: Path,
     manifest_path: Path = SOURCE_MANIFEST,
     overrides_path: Path = OVERRIDES,
-    patch_version: str = "v1.010",
+    patch_version: str = "v1.011",
 ) -> dict:
     if output_root.exists():
         raise RuntimeError(f"refusing to overwrite output: {output_root}")
@@ -397,7 +397,7 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--manifest", type=Path, default=SOURCE_MANIFEST)
     parser.add_argument("--overrides", type=Path, default=OVERRIDES)
-    parser.add_argument("--patch-version", default="v1.010")
+    parser.add_argument("--patch-version", default="v1.011")
     args = parser.parse_args()
     print(
         json.dumps(
