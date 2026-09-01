@@ -16,7 +16,7 @@ import build_windows_v1008
 from build_android_v1008 import merge_asset, resplit_asset, sha256, verify_inputs as verify_android_inputs
 from build_mac_v1006_port import EXPECTED_FILES, verify_inputs
 from capture_pc_source_manifest import create_manifest
-from patch_pc_textassets import BACKERS_LOCAL_VERSION, Table, port_mono_payload, translate_table
+from patch_pc_textassets import BACKERS_LOCAL_VERSION, Table, load_overrides, port_mono_payload, translate_table
 from patch_pc_scene_static_text import current_m_text, game_object_path_id
 from patch_pc_header_alignment import TMP_TYPE_HASH, alignment_field, header_reader
 from patch_party_layout import horizontal_bounds, tmp_alignment_offsets
@@ -204,6 +204,26 @@ class TranslationPortTest(unittest.TestCase):
             overrides.write_text("asset,id,field,ko,match_en\nTest,key,name,춥다,\n", encoding="utf-8")
 
             self.assertIn("춥", required_characters(overrides))
+
+    def test_current_update_override_keys_are_present(self) -> None:
+        overrides = load_overrides(Path("work/translation/mac_2.7.16_overrides.csv"))
+        expected = {
+            ("YC_HelpSection", "instant", "Explanation", ""),
+            ("YC_HelpSection", "loop", "Explanation", ""),
+            ("YC_HelpSection", "dungeon", "Explanation", ""),
+            ("YC_HelpSection", "sloth_action", "Explanation", ""),
+            ("[Translation]Option_OptionName", "enableUIForSmallScreen", "name", "TouchScreenLayout"),
+            ("[Translation]Option_OptionName", "enableUIForSmallScreen", "description", "Alayoutfortouchscreens."),
+            ("[Translation]Other_Name", "eatAllConfirmationWindow", "name", "Areyousureyouwantto\"EatAll\"?"),
+            ("[Translation]Sentence_All", "MobileMode_ConfirmToEnable", "name", "YouarecurrentlyusingthePClayout.Wouldyouliketochangetothetouchscreenlayout?"),
+            ("[Translation]Sentence_All", "MobileMode_ConfirmToDisable", "name", "Youarecurrentlyusingthetouchscreenlayout.WouldyouliketochangetothePClayout?"),
+            ("[Translation]Tutorial_Name", "introduction_end", "name", "Thisistheendofthetutorial!Ifyouneedmoreinformation,youcanlookinthefollowingplaces:1.Hoverthemouseovereverythingyouseeandlookforthetooltipsthatappear.2.Clickthe[?]buttonnextto\"MainMenu\"inthetopleftofthescreentoopenthefullHelpsection.3.Hoveroverthe[Tips]buttonthatsometimesappearsinthetoprightofthescreenorclickittoopenthefullHelpsection.4.Clickoneoftheexternalresourcesonthe\"Other\"tab."),
+            ("backers", "Aureliaa", "UpgradeDescription", ""),
+            ("backers", "korneel", "UpgradeName", ""),
+            ("backers", "korneel", "UpgradeDescription", ""),
+            ("yc_version_list", "2.7.16", "name", ""),
+        }
+        self.assertTrue(expected <= set(overrides))
 
     def test_party_rect_bounds_cover_pc_and_mobile_anchor_styles(self) -> None:
         self.assertEqual(horizontal_bounds(0, 610, 38, -328, 0, 1, 0.5), (202, 282))
